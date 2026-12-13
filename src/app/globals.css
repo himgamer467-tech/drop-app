@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f4f7fb; --surface: #ffffff; --surface-2: #eaf1fb; --ink: #0b1730; --muted: #5a6785;
+  --line: #e1e8f4; --brand: #1d5cf0; --brand-2: #06b6d4; color-scheme: light;
+}
+.dark {
+  --bg: #070d1c; --surface: #0f1830; --surface-2: #16223f; --ink: #eef3ff; --muted: #9aa8c7;
+  --line: #213052; --brand: #6d9bff; --brand-2: #22d3ee; color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
+  --color-brand: var(--brand); --color-brand-2: var(--brand-2);
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+}
+body { background: var(--bg); color: var(--ink); }
+.drop-gradient { background-image: linear-gradient(135deg, #1747d6 0%, #1d6df2 55%, #0891b2 100%); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }

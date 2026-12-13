@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Drop Catch</title>
+<style>
+  html,body{margin:0;height:100%;background:#070d1c;overflow:hidden;font:700 16px system-ui,sans-serif;color:#eef3ff}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #panel{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:24px}
+  #panel[hidden]{display:none}
+  button{border:0;border-radius:99px;padding:14px 28px;font:inherit;color:#fff;background:linear-gradient(135deg,#1747d6,#0891b2)}
+</style>
+<canvas id="c" aria-label="Game area"></canvas>
+<div id="panel"><h1>Drop Catch</h1><p id="msg">Drag to move. Catch the drops. 3 misses ends the game.</p><button id="start">Play</button></div>
+<script src="/sdk/drop-sdk.js"></script>
+<script>
+  const c = document.getElementById("c"), g = c.getContext("2d"), panel = document.getElementById("panel");
+  let w, h, x, drops, score, lives, running = false, last = 0, wait = 0;
+  function size() { w = c.width = innerWidth; h = c.height = innerHeight; x = w / 2; }
+  addEventListener("resize", size); size();
+  const move = (e) => { x = Math.max(36, Math.min(w - 36, e.clientX)); };
+  c.addEventListener("pointerdown", move); c.addEventListener("pointermove", move);
+  addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") x = Math.max(36, x - 32); if (e.key === "ArrowRight") x = Math.min(w - 36, x + 32); });
+  function frame(t) {
+    if (!running) return;
+    const dt = Math.min((t - last) / 1000, 0.05); last = t; wait -= dt;
+    if (wait <= 0) { drops.push({ x: 20 + Math.random() * (w - 40), y: -20 }); wait = Math.max(0.35, 1 - score * 0.015); }
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = "#22d3ee";
+    for (const d of drops) {
+      d.y += (180 + score * 6) * dt;
+      g.beginPath(); g.moveTo(d.x, d.y - 18); g.quadraticCurveTo(d.x + 16, d.y + 2, d.x, d.y + 10); g.quadraticCurveTo(d.x - 16, d.y + 2, d.x, d.y - 18); g.fill();
+      if (d.y > h - 70 && d.y < h - 40 && Math.abs(d.x - x) < 44) { d.gone = true; score++; }
+      else if (d.y > h) { d.gone = true; lives--; }
+    }
+    drops = drops.filter((d) => !d.gone);
+    g.fillStyle = "#1d6df2"; g.beginPath(); g.roundRect(x - 36, h - 56, 72, 22, 11); g.fill();
+    g.fillStyle = "#eef3ff"; g.font = "700 18px system-ui"; g.fillText("Score " + score + "   Lives " + Math.max(lives, 0), 16, 30);
+    if (lives <= 0) return end();
+    requestAnimationFrame(frame);
+  }
+  function end() {
+    running = false; panel.hidden = false;
+    document.getElementById("msg").textContent = "Game over. Score: " + score;
+    document.getElementById("start").textContent = "Play again";
+    if (score > 0) DropSDK.submitScore(score).catch(() => {});
+  }
+  document.getElementById("start").onclick = () => {
+    drops = []; score = 0; lives = 3; wait = 0; running = true; panel.hidden = true;
+    last = performance.now(); requestAnimationFrame(frame);
+  };
+</script>
+</html>

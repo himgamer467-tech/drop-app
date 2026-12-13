@@ -1,0 +1,29 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the latest Testnet Sui CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release list --repo MystenLabs/sui --limit 40 --json tagName -q '[.[].tagName | select(startswith("testnet-"))][0]')
+          gh release download "$TAG" --repo MystenLabs/sui --pattern '*ubuntu-x86_64.tgz' --output sui.tgz
+          mkdir -p "$HOME/sui" && tar -xzf sui.tgz -C "$HOME/sui"
+          echo "$HOME/sui" >> "$GITHUB_PATH"
+      - run: sui --version
+      - run: sui move test --path contracts/drop_app --build-env testnet
