@@ -41,9 +41,10 @@ export function ConnectPanel() {
           <h2 className="font-extrabold">Connect a wallet</h2>
           {wallets.map((w) => (
             <Button key={w.name} className="w-full" variant="secondary" disabled={busy} onClick={() => run(() => kit.connectWallet({ wallet: w }))}>
-              {isEnokiWallet(w) ? "Continue with Google" : w.name}
+              {isEnokiWallet(w) ? "Continue with Google" : w.name === "Slush" ? "Slush wallet (Google or Apple login)" : w.name}
             </Button>
           ))}
+          {wallets.some((w) => w.name === "Slush") && <p className="text-xs text-muted">No wallet yet? Choose Slush and sign in with Google or Apple. Slush creates and manages the wallet.</p>}
           {!wallets.length && <Notice>No Sui wallet found. Open this site inside a Sui wallet&apos;s browser, or install a wallet extension.</Notice>}
           {!googleConfigured && <Notice>Google sign-in is not configured on this deployment.</Notice>}
         </>
