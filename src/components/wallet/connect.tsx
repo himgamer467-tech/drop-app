@@ -6,12 +6,17 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/field";
 import { api, useApi, type Me } from "@/lib/api";
-import { googleConfigured, isEnokiWallet, socialConfigured } from "./kit";
+import { isEnokiWallet, socialConfigured } from "./kit";
+import { chooseSocialMethod, SOCIAL_METHODS, SOCIAL_WALLET_NAME } from "./social-choice";
 
 export function ConnectPanel() {
   const account = useCurrentAccount();
   const kit = useDAppKit();
-  const wallets = useWallets();
+  const allWallets = useWallets();
+  // The social wallet gets its own buttons; Enoki already provides Google when configured.
+  const social = allWallets.find((w) => w.name === SOCIAL_WALLET_NAME);
+  const wallets = allWallets.filter((w) => w !== social);
+  const socialMethods = SOCIAL_METHODS.filter((m) => !(m.id === "google" && allWallets.some(isEnokiWallet)));
   const { data: me, reload } = useApi<Me>("me");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +43,15 @@ export function ConnectPanel() {
     <Card className="space-y-3">
       {!account ? (
         <>
-          <h2 className="font-extrabold">Connect a wallet</h2>
+          <h2 className="font-extrabold">Log in to get your wallet</h2>
+          {socialMethods.map((m) => (
+            <Button key={m.id} className="w-full" disabled={busy || !social}
+              onClick={() => run(() => { chooseSocialMethod(m.id); return kit.connectWallet({ wallet: social! }); })}>
+              {m.label}
+            </Button>
+          ))}
+          {!socialConfigured && <Notice>Google, email and X login are not switched on yet: the app owner still has to add a Privy App ID. Use a wallet below for now.</Notice>}
+          <p className="pt-1 text-xs font-bold text-muted">Or use a wallet</p>
           {wallets.map((w) => (
             <Button key={w.name} className="w-full" variant="secondary" disabled={busy} onClick={() => run(() => kit.connectWallet({ wallet: w }))}>
               {isEnokiWallet(w) ? "Continue with Google" : w.name === "Slush" ? "Slush wallet (Google or Apple login)" : w.name}
@@ -46,7 +59,6 @@ export function ConnectPanel() {
           ))}
           {wallets.some((w) => w.name === "Slush") && <p className="text-xs text-muted">No wallet yet? Choose Slush and sign in with Google or Apple. Slush creates and manages the wallet.</p>}
           {!wallets.length && <Notice>No Sui wallet found. Open this site inside a Sui wallet&apos;s browser, or install a wallet extension.</Notice>}
-          {!googleConfigured && !socialConfigured && <Notice>Google, email and X login are not configured on this deployment.</Notice>}
         </>
       ) : (
         <>

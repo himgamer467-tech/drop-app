@@ -15,9 +15,8 @@ import { registerWallet, ReadonlyWalletAccount, SUI_TESTNET_CHAIN, type Wallet }
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { SuiGrpcClient } from "@mysten/sui/grpc";
+import { chosenSocialMethods, SOCIAL_WALLET_NAME } from "./social-choice";
 import { publicKeyFor, signWithHash } from "@/lib/social-key";
-
-export const SOCIAL_WALLET_NAME = "Google, email or X";
 
 type Pending = { title: string; detail: string; resolve: (ok: boolean) => void };
 type Deps = {
@@ -157,7 +156,7 @@ function Bridge({ client }: { client: SuiGrpcClient }) {
   const deps = useRef<Deps>(null as unknown as Deps);
   deps.current = {
     ready, authenticated, user,
-    login: () => new Promise<User>((ok, no) => { waiting.current = { ok, no }; login(); }),
+    login: () => new Promise<User>((ok, no) => { waiting.current = { ok, no }; login({ loginMethods: chosenSocialMethods() }); }),
     logout,
     createSuiWallet: async () => (await createWallet({ chainType: "sui" })).user,
     signHash: async (address, hash) => (await signRawHash({ address, chainType: "sui", hash })).signature,
