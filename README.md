@@ -70,3 +70,7 @@ After publishing, call `collectibles::setup_display` once with the Publisher obj
 - No external security audit has been done. Testnet only.
 
 More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RESOURCES.md](docs/RESOURCES.md).
+
+## Google, email and X login
+
+Set `NEXT_PUBLIC_PRIVY_APP_ID` (public App ID, not the secret). In the Privy dashboard enable Google, Email and Twitter, and add your site under allowed origins. Users get an embedded Sui wallet; the app asks for approval before every signature. Not yet tested against a live Privy app.

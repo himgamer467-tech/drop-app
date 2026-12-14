@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/field";
 import { api, useApi, type Me } from "@/lib/api";
-import { googleConfigured, isEnokiWallet } from "./kit";
+import { googleConfigured, isEnokiWallet, socialConfigured } from "./kit";
 
 export function ConnectPanel() {
   const account = useCurrentAccount();
@@ -46,7 +46,7 @@ export function ConnectPanel() {
           ))}
           {wallets.some((w) => w.name === "Slush") && <p className="text-xs text-muted">No wallet yet? Choose Slush and sign in with Google or Apple. Slush creates and manages the wallet.</p>}
           {!wallets.length && <Notice>No Sui wallet found. Open this site inside a Sui wallet&apos;s browser, or install a wallet extension.</Notice>}
-          {!googleConfigured && <Notice>Google sign-in is not configured on this deployment.</Notice>}
+          {!googleConfigured && !socialConfigured && <Notice>Google, email and X login are not configured on this deployment.</Notice>}
         </>
       ) : (
         <>

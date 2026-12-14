@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { Component } from "react";
 import { createDAppKit, DAppKitProvider } from "@mysten/dapp-kit-react";
 import { isEnokiWallet, registerEnokiWallets } from "@mysten/enoki";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
@@ -32,6 +34,23 @@ if (apiKey && clientId) {
 
 export { isEnokiWallet };
 
+const privyAppId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
+export const socialConfigured = Boolean(privyAppId);
+// Loaded only when configured, so other deployments don't ship the SDK.
+const SocialLogin = privyAppId ? dynamic(() => import("./social"), { ssr: false }) : null;
+
+// A wrong App ID makes the SDK throw while rendering; keep the rest of the wallet working.
+class Optional extends Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
 export default function KitProvider({ children }: { children: React.ReactNode }) {
-  return <DAppKitProvider dAppKit={dAppKit}>{children}</DAppKitProvider>;
+  return (
+    <DAppKitProvider dAppKit={dAppKit}>
+      {children}
+      {SocialLogin && <Optional><SocialLogin appId={privyAppId!} client={dAppKit.getClient("testnet")} /></Optional>}
+    </DAppKitProvider>
+  );
 }
